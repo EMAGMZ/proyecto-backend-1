@@ -2,7 +2,7 @@ import { Router } from "express";
 import path from "node:path";
 import ServiceManager from "../managers/ServiceManager.js";
 import { validateService, validateServiceTypes } from "../middlewares/validateService.middleware.js";
-import { getServices, getServiceById } from "../controllers/services.controller.js";
+import { getServices, getServiceById, createService } from "../controllers/services.controller.js";
 
 const router = Router();
 
@@ -18,21 +18,7 @@ router.get("/", getServices);
 
 router.get("/:sid", getServiceById);
 
-router.post("/", validateService, validateServiceTypes, async (req, res) => {
-  try {
-    const result = await manager.addService(req.body);
-
-    res.status(201).json({
-      status: "success",
-      payload: result.payload,
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: "error",
-      message: "Error al crear el servicio",
-    });
-  }
-});
+router.post("/", validateService, validateServiceTypes, createService);
 
 router.put("/:sid", validateServiceTypes, async (req, res) => {
   try {

@@ -70,3 +70,19 @@ export const getServiceById = async (req, res) => {
     });
   }
 };
+
+export const createService = async (req, res) => {
+  try {
+    const result = await manager.addService(req.body);
+
+    res.status(201).json({
+      status: "success",
+      payload: result.payload,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: "Error al crear el servicio",
+    });
+  }
+};
