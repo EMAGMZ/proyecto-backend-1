@@ -18,3 +18,27 @@ export const createBooking = async (req, res) => {
     res.status(400).json({ status: "error", message: error.message });
   }
 };
+
+export const getBookingById = async (req, res) => {
+  try {
+    const { bid } = req.params;
+    const booking = await bookingManager.getBookingById(bid);
+
+    if (!booking) {
+      return res.status(404).json({
+        status: "error",
+        message: "Reserva no encontrada",
+      });
+    }
+
+    res.status(200).json({
+      status: "success",
+      payload: booking,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: "Error al obtener la reserva",
+    });
+  }
+};

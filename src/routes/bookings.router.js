@@ -2,7 +2,7 @@ import { Router } from "express";
 import path from "node:path";
 import BookingManager from "../managers/BookingManager.js";
 import ServiceManager from "../managers/ServiceManager.js";
-import { createBooking } from "../controllers/bookings.controller.js";
+import { createBooking, getBookingById } from "../controllers/bookings.controller.js";
 
 const router = Router();
 
@@ -16,29 +16,7 @@ const serviceManager = new ServiceManager(
 
 router.post("/", createBooking);
 
-router.get("/:bid", async (req, res) => {
-  try {
-    const { bid } = req.params;
-    const booking = await bookingManager.getBookingById(bid);
-
-    if (!booking) {
-      return res.status(404).json({
-        status: "error",
-        message: "Reserva no encontrada",
-      });
-    }
-
-    res.status(200).json({
-      status: "success",
-      payload: booking,
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: "error",
-      message: "Error al obtener la reserva",
-    });
-  }
-});
+router.get("/:bid", getBookingById);
 
 router.post("/:bid/services/:sid", async (req, res) => {
     try {
