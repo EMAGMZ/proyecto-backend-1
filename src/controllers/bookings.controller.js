@@ -44,32 +44,32 @@ export const getBookingById = async (req, res) => {
 };
 
 export const addServiceToBooking = async (req, res) => {
-   try {
-        const { bid, sid } = req.params;
+  try {
+    const { bid, sid } = req.params;
 
-        const service = await serviceManager.getServiceById(sid);
-        if (!service) {
-        return res.status(404).json({
+    const service = await serviceManager.getServiceById(sid);
+    if (!service) {
+      return res.status(404).json({
         status: "error",
         message: "Servicio no encontrado",
-    });
-}
-    
-        const result = await bookingManager.addServiceToBooking(bid, sid);
+      });
+    }
+
+    const result = await bookingManager.addServiceToBooking(bid, sid);
     if (result.status === "NotOk") {
-        return res.status(404).json({
-    status: "error",
-    message: "Reserva no encontrada",
-        });
+      return res.status(404).json({
+        status: "error",
+        message: "Reserva no encontrada",
+      });
     }
     res.status(200).json({
-        status: "success",
-        payload: result.payload,
-    })
-}catch (error) {
-    res.status(500).json({
-        status: "error",
-        message: "Error al agregar el servicio a la reserva",
+      status: "success",
+      payload: result.payload,
     });
-}
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: "Error al agregar el servicio a la reserva",
+    });
+  }
 };

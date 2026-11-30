@@ -112,7 +112,7 @@ export const updateService = async (req, res) => {
 };
 
 export const deleteService = async (req, res) => {
-   try {
+  try {
     const { sid } = req.params;
     const result = await manager.deleteService(sid);
 
