@@ -2,6 +2,7 @@ import { Router } from "express";
 import path from "node:path";
 import ServiceManager from "../managers/ServiceManager.js";
 import { validateService, validateServiceTypes } from "../middlewares/validateService.middleware.js";
+import { getServices } from "../controllers/services.controller.js";
 
 const router = Router();
 
@@ -13,42 +14,7 @@ const databasePath = path.join(
 );
 const manager = new ServiceManager(databasePath);
 
-router.get("/", async (req, res) => {
-  try {
-    const { category, available } = req.query;
-    let services = await manager.getServices();
-
-    if (category) {
-      services = services.filter(
-        (service) => service.category.toLowerCase() === category.toLowerCase(),
-      );
-    }
-
-    if (available !== undefined) {
-      if (available !== "true" && available !== "false") {
-        return res.status(400).json({
-          status: "error",
-          message: "El parámetro available debe ser true o false",
-        });
-      }
-
-      const isAvailable = available === "true";
-      services = services.filter(
-        (service) => service.available === isAvailable,
-      );
-    }
-
-    res.status(200).json({
-      status: "success",
-      payload: services,
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: "error",
-      message: "Error al obtener los servicios",
-    });
-  }
-});
+router.get("/", getServices);
 
 router.get("/:sid", async (req, res) => {
   try {
