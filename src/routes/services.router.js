@@ -1,18 +1,8 @@
 import { Router } from "express";
-import path from "node:path";
-import ServiceManager from "../managers/ServiceManager.js";
 import { validateService, validateServiceTypes } from "../middlewares/validateService.middleware.js";
-import { getServices, getServiceById, createService, updateService } from "../controllers/services.controller.js";
+import { getServices, getServiceById, createService, updateService, deleteService } from "../controllers/services.controller.js";
 
 const router = Router();
-
-const databasePath = path.join(
-  import.meta.dirname,
-  "..",
-  "data",
-  "services.json",
-);
-const manager = new ServiceManager(databasePath);
 
 router.get("/", getServices);
 
@@ -22,28 +12,6 @@ router.post("/", validateService, validateServiceTypes, createService);
 
 router.put("/:sid", validateServiceTypes, updateService);
 
-router.delete("/:sid", async (req, res) => {
-  try {
-    const { sid } = req.params;
-    const result = await manager.deleteService(sid);
-
-    if (result.status === "NotOk") {
-      return res.status(404).json({
-        status: "error",
-        message: "Servicio no encontrado",
-      });
-    }
-
-    res.status(200).json({
-      status: "success",
-      message: `Servicio ${sid} eliminado`,
-    });
-  } catch (error) {
-    res.status(500).json({
-      status: "error",
-      message: "Error al eliminar el servicio",
-    });
-  }
-});
+router.delete("/:sid", deleteService);
 
 export default router;
