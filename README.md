@@ -280,7 +280,7 @@ const booking = await manager.getBookingById(1);
 
 ### addServiceToBooking(idBooking, idService)
 
-Agrega el servicio a la reserva con `quantity: 1`. Si el servicio ya estaba, incrementa su `quantity`. No verifica que el servicio exista: eso lo hace el router antes de llamarlo.
+Agrega el servicio a la reserva con `quantity: 1`. Si el servicio ya estaba, incrementa su `quantity`. No verifica que el servicio exista: eso lo hace el controller antes de llamarlo.
 
 ```js
 const result = await manager.addServiceToBooking(1, 2);
