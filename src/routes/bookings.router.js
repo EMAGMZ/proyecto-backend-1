@@ -1,53 +1,12 @@
 import { Router } from "express";
-import path from "node:path";
-import BookingManager from "../managers/BookingManager.js";
-import ServiceManager from "../managers/ServiceManager.js";
-import { createBooking, getBookingById } from "../controllers/bookings.controller.js";
+import { createBooking, getBookingById, addServiceToBooking } from "../controllers/bookings.controller.js";
 
 const router = Router();
-
-const bookingManager = new BookingManager(
-  path.join(import.meta.dirname, "..", "data", "bookings.json"),
-);
-
-const serviceManager = new ServiceManager(
-  path.join(import.meta.dirname, "..", "data", "services.json"),
-);
 
 router.post("/", createBooking);
 
 router.get("/:bid", getBookingById);
 
-router.post("/:bid/services/:sid", async (req, res) => {
-    try {
-        const { bid, sid } = req.params;
-
-        const service = await serviceManager.getServiceById(sid);
-        if (!service) {
-        return res.status(404).json({
-        status: "error",
-        message: "Servicio no encontrado",
-    });
-}
-    
-        const result = await bookingManager.addServiceToBooking(bid, sid);
-    if (result.status === "NotOk") {
-        return res.status(404).json({
-    status: "error",
-    message: "Reserva no encontrada",
-        });
-    }
-    res.status(200).json({
-        status: "success",
-        payload: result.payload,
-    })
-}catch (error) {
-    res.status(500).json({
-        status: "error",
-        message: "Error al agregar el servicio a la reserva",
-    });
-}
-});
-
+router.post("/:bid/services/:sid", addServiceToBooking);
 
 export default router;
