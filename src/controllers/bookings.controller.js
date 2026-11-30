@@ -22,6 +22,15 @@ export const createBooking = async (req, res) => {
 export const getBookingById = async (req, res) => {
   try {
     const { bid } = req.params;
+
+    const bookingId = Number(bid);
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "Id de reserva inválido",
+      });
+    }
+
     const booking = await bookingManager.getBookingById(bid);
 
     if (!booking) {
@@ -46,6 +55,22 @@ export const getBookingById = async (req, res) => {
 export const addServiceToBooking = async (req, res) => {
   try {
     const { bid, sid } = req.params;
+
+    const bookingId = Number(bid);
+    if (!Number.isInteger(bookingId) || bookingId <= 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "Id de reserva inválido",
+      });
+    }
+
+    const serviceId = Number(sid);
+    if (!Number.isInteger(serviceId) || serviceId <= 0) {
+      return res.status(400).json({
+        status: "error",
+        message: "Id de servicio inválido",
+      });
+    }
 
     const service = await serviceManager.getServiceById(sid);
     if (!service) {
