@@ -97,13 +97,13 @@ Base: `http://localhost:8080`
 | Método | Ruta | Descripción | Respuestas |
 |---|---|---|---|
 | GET | `/api/services` | Lista todos los servicios. Acepta filtros `?category=` y `?available=` | 200, 400 (si `available` no es `true` o `false`) |
-| GET | `/api/services/:sid` | Devuelve un servicio por id | 200, 404 |
+| GET | `/api/services/:sid` | Devuelve un servicio por id | 200, 400 (id inválido), 404 |
 | POST | `/api/services` | Crea un servicio. El `id` se genera automáticamente | 201, 400 (faltan campos o tipo de dato inválido) |
-| PUT | `/api/services/:sid` | Actualiza solo los campos enviados en el body (actualización parcial). No permite modificar el `id` | 200, 400 (tipo de dato inválido), 404 |
-| DELETE | `/api/services/:sid` | Elimina un servicio | 200, 404 |
+| PUT | `/api/services/:sid` | Actualiza solo los campos enviados en el body (actualización parcial). No permite modificar el `id` | 200, 400 (id inválido o tipo de dato inválido), 404 |
+| DELETE | `/api/services/:sid` | Elimina un servicio | 200, 400 (id inválido), 404 |
 | POST | `/api/bookings` | Crea una reserva. El `id` se genera automáticamente y `services` arranca vacío | 201, 400 (falta un campo o no es texto) |
-| GET | `/api/bookings/:bid` | Devuelve una reserva por id | 200, 404 |
-| POST | `/api/bookings/:bid/services/:sid` | Agrega un servicio a la reserva. Si ya estaba, incrementa su `quantity` | 200, 404 (no existe la reserva o el servicio) |
+| GET | `/api/bookings/:bid` | Devuelve una reserva por id | 200, 400 (id inválido), 404 |
+| POST | `/api/bookings/:bid/services/:sid` | Agrega un servicio a la reserva. Si ya estaba, incrementa su `quantity` | 200, 400 (id de reserva o de servicio inválido), 404 (no existe la reserva o el servicio) |
 
 ### Ejemplos
 
