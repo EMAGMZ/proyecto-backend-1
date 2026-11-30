@@ -9,6 +9,9 @@ src/
 ├── config/
 │   ├── env.config.js
 │   └── service.config.js
+├── controllers/
+│   ├── bookings.controller.js
+│   └── services.controller.js
 ├── managers/
 │   ├── BookingManager.js
 │   └── ServiceManager.js
@@ -30,6 +33,7 @@ src/
 - `service.config.js`: define los campos obligatorios de un servicio (`REQUIRED_FIELDS`).
 - `services.router.js`: define los endpoints del recurso `services`.
 - `bookings.router.js`: define los endpoints del recurso `bookings`.
+- `services.controller.js` y `bookings.controller.js`: contienen la lógica de cada endpoint. Los routers solo definen los endpoints y delegan la lógica a los controllers, que usan los managers.
 
 ## Instalación
 
