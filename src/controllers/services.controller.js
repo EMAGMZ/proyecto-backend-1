@@ -2,15 +2,15 @@ import path from "node:path";
 import ServiceManager from "../managers/ServiceManager.js";
 
 const databasePath = path.join(
-    import.meta.dirname,
-    "..",
-    "data",
-    "services.json",
+  import.meta.dirname,
+  "..",
+  "data",
+  "services.json",
 );
 
 const manager = new ServiceManager(databasePath);
-export const getServices = async (req, res) => {
 
+export const getServices = async (req, res) => {
   try {
     const { category, available } = req.query;
     let services = await manager.getServices();
@@ -43,6 +43,30 @@ export const getServices = async (req, res) => {
     res.status(500).json({
       status: "error",
       message: "Error al obtener los servicios",
+    });
+  }
+};
+
+export const getServiceById = async (req, res) => {
+  try {
+    const { sid } = req.params;
+    const service = await manager.getServiceById(sid);
+
+    if (!service) {
+      return res.status(404).json({
+        status: "error",
+        message: "Servicio no encontrado",
+      });
+    }
+
+    res.status(200).json({
+      status: "success",
+      payload: service,
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: "error",
+      message: "Error al obtener el servicio",
     });
   }
 };
