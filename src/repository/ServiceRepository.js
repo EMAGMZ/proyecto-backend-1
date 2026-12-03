@@ -1,0 +1,10 @@
+import { ServiceDao } from "../dao/ServiceDao.js";
+
+export class ServiceRepository {
+        constructor(dao = new ServiceDao()) {
+            this.dao = dao;
+        }
+        getById(id) {
+            return this.dao.getById(id);
+        }
+}
