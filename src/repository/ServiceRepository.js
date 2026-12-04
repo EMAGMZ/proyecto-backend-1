@@ -7,4 +7,7 @@ export class ServiceRepository {
         getById(id) {
             return this.dao.getById(id);
         }
+        delete(id) {
+            return this.dao.delete(id);
+        }
 }
