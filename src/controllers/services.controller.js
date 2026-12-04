@@ -142,20 +142,25 @@ export const deleteService = async (req, res) => {
       });
     }
 
-    const result = await manager.deleteService(sid);
-
-    if (result.status === "NotOk") {
-      return res.status(404).json({
-        status: "error",
-        message: "Servicio no encontrado",
-      });
-    }
+    await serviceService.deleteService(sid);
 
     res.status(200).json({
       status: "success",
       message: `Servicio ${sid} eliminado`,
     });
   } catch (error) {
+    if (error.message === "Servicio no encontrado") {
+      return res.status(404).json({
+        status: "error",
+        message: error.message,
+      });
+    }
+    if (error.message === "El servicio está en una reserva activa") {
+      return res.status(409).json({
+        status: "error",
+        message: error.message,
+      });
+    }
     res.status(500).json({
       status: "error",
       message: "Error al eliminar el servicio",
