@@ -1,6 +1,6 @@
 # Sistema de Turnos y Reservas
 
-Proyecto Node.js con ESM y Express que expone una API REST para administrar los servicios y las reservas de un sistema de turnos. El proyecto está organizado en capas (routes, controllers, services, repositories y DAO); ver la sección "Arquitectura en capas", y los datos se guardan en archivos JSON.
+Proyecto Node.js con ESM y Express que expone una API REST para administrar los servicios y las reservas de un sistema de turnos. El proyecto está organizado en capas (routes, controllers, services, repositories y DAO) y los datos se guardan en archivos JSON. Ver la sección "Arquitectura en capas".
 
 ## Estructura
 
