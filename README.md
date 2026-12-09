@@ -13,9 +13,8 @@ src/
 │   ├── bookings.controller.js
 │   └── services.controller.js
 ├── dao/
-│   └── fileSystem/
-│       ├── bookings.fs.dao.js
-│       └── services.fs.dao.js
+│   ├── bookings.dao.js
+│   └── services.dao.js
 ├── data/
 │   ├── bookings.json
 │   └── services.json
@@ -41,7 +40,7 @@ src/
 - `routes/`: definen los endpoints de cada recurso y delegan en los controllers.
 - `controllers/`: manejan la parte HTTP de cada endpoint y usan los services.
 - `services/`: reglas de negocio.
-- `repositories/` y `dao/fileSystem/`: acceso a los datos guardados en `data/`.
+- `repositories/` y `dao/`: acceso a los datos guardados en `data/`.
 
 ## Instalación
 

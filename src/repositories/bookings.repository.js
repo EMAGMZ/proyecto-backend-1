@@ -1,4 +1,4 @@
-import { BookingDao } from "../dao/fileSystem/bookings.fs.dao.js";
+import { BookingDao } from "../dao/bookings.dao.js";
 
 export class BookingRepository {
   constructor(dao = new BookingDao()) {

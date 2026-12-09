@@ -1,4 +1,4 @@
-import { ServiceDao } from "../dao/fileSystem/services.fs.dao.js";
+import { ServiceDao } from "../dao/services.dao.js";
 
 export class ServiceRepository {
         constructor(dao = new ServiceDao()) {
