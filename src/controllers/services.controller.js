@@ -1,27 +1,11 @@
-import path from "node:path";
-import ServiceManager from "../managers/ServiceManager.js";
 import { ServiceService } from "../services/services.service.js";
 
-const databasePath = path.join(
-  import.meta.dirname,
-  "..",
-  "data",
-  "services.json",
-);
-
-const manager = new ServiceManager(databasePath);
 const serviceService = new ServiceService();
 
 export const getServices = async (req, res) => {
   try {
     const { category, available } = req.query;
-    let services = await manager.getServices();
-
-    if (category) {
-      services = services.filter(
-        (service) => service.category.toLowerCase() === category.toLowerCase(),
-      );
-    }
+    let isAvailable;
 
     if (available !== undefined) {
       if (available !== "true" && available !== "false") {
@@ -31,11 +15,13 @@ export const getServices = async (req, res) => {
         });
       }
 
-      const isAvailable = available === "true";
-      services = services.filter(
-        (service) => service.available === isAvailable,
-      );
+      isAvailable = available === "true";
     }
+
+    const services = await serviceService.getServices({
+      category,
+      available: isAvailable,
+    });
 
     res.status(200).json({
       status: "success",
@@ -83,11 +69,11 @@ export const getServiceById = async (req, res) => {
 
 export const createService = async (req, res) => {
   try {
-    const result = await manager.addService(req.body);
+    const service = await serviceService.createService(req.body);
 
     res.status(201).json({
       status: "success",
-      payload: result.payload,
+      payload: service,
     });
   } catch (error) {
     res.status(500).json({
@@ -109,20 +95,19 @@ export const updateService = async (req, res) => {
       });
     }
 
-    const result = await manager.updateService(sid, req.body);
+    const service = await serviceService.updateService(sid, req.body);
 
-    if (result.status === "NotOk") {
+    res.status(200).json({
+      status: "success",
+      payload: service,
+    });
+  } catch (error) {
+    if (error.message === "Servicio no encontrado") {
       return res.status(404).json({
         status: "error",
         message: "Servicio no encontrado",
       });
     }
-
-    res.status(200).json({
-      status: "success",
-      payload: result.payload,
-    });
-  } catch (error) {
     res.status(500).json({
       status: "error",
       message: "Error al actualizar el servicio",
