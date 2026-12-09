@@ -12,18 +12,25 @@ src/
 ├── controllers/
 │   ├── bookings.controller.js
 │   └── services.controller.js
-├── managers/
-│   ├── BookingManager.js
-│   └── ServiceManager.js
-├── middlewares/
-│   ├── routingDetector.middleware.js
-│   └── validateService.middleware.js
-├── routes/
-│   ├── bookings.router.js
-│   └── services.router.js
+├── dao/
+│   └── fileSystem/
+│       ├── bookings.fs.dao.js
+│       └── services.fs.dao.js
 ├── data/
 │   ├── bookings.json
 │   └── services.json
+├── middlewares/
+│   ├── routingDetector.middleware.js
+│   └── validateService.middleware.js
+├── repositories/
+│   ├── bookings.repository.js
+│   └── services.repository.js
+├── routes/
+│   ├── bookings.router.js
+│   └── services.router.js
+├── services/
+│   ├── bookings.service.js
+│   └── services.service.js
 ├── app.js
 └── server.js
 ```
@@ -31,9 +38,10 @@ src/
 - `app.js`: crea la app de Express, registra los middlewares y monta los routers en `/api/services` y `/api/bookings`.
 - `server.js`: levanta el servidor en el puerto definido en `.env`.
 - `service.config.js`: define los campos obligatorios de un servicio (`REQUIRED_FIELDS`).
-- `services.router.js`: define los endpoints del recurso `services`.
-- `bookings.router.js`: define los endpoints del recurso `bookings`.
-- `services.controller.js` y `bookings.controller.js`: contienen la lógica de cada endpoint. Los routers solo definen los endpoints y delegan la lógica a los controllers, que usan los managers.
+- `routes/`: definen los endpoints de cada recurso y delegan en los controllers.
+- `controllers/`: manejan la parte HTTP de cada endpoint y usan los services.
+- `services/`: reglas de negocio.
+- `repositories/` y `dao/fileSystem/`: acceso a los datos guardados en `data/`.
 
 ## Instalación
 
@@ -185,105 +193,24 @@ Respuesta después de agregar el servicio `2` dos veces (`POST /api/bookings/1/s
 - **bookings**: los 5 campos (`clientName`, `clientEmail`, `date`, `time`, `status`) deben ser texto. Si no, responde 400 indicando el campo que falla.
 - En ambos recursos se descartan los campos que no forman parte del recurso, y el `id` nunca se toma del body.
 
-## Uso de `ServiceManager`
+## Arquitectura en capas
 
-```js
-import ServiceManager from "./managers/ServiceManager.js";
+Flujo de una petición:
 
-const manager = new ServiceManager(databasePath);
+```
+Cliente -> Route -> Controller -> Service -> Repository -> DAO -> JSON
 ```
 
-### getServices()
+- **Routes**: definen los endpoints y los middlewares de cada uno.
+- **Controllers**: manejan HTTP (`req`/`res`), validan los ids y eligen el status de la respuesta.
+- **Services**: contienen las reglas de negocio y lanzan errores cuando no se cumplen.
+- **Repositories**: exponen los métodos de acceso a datos (`getAll`, `getById`, `create`, `update`, `delete`).
+- **DAO**: lee y escribe los archivos JSON de `data/` con FileSystem.
 
-Devuelve todos los servicios.
+### Reglas de negocio
 
-```js
-const services = await manager.getServices();
-```
-
-### getServiceById(id)
-
-Devuelve el servicio o `null` si no existe.
-
-```js
-const service = await manager.getServiceById(4);
-```
-
-### addService(serviceData)
-
-Valida que estén todos los campos obligatorios y genera el `id`. Si falta un campo, lanza un error.
-
-```js
-const result = await manager.addService({
-  name: "Corte de cabello",
-  description: "Corte con lavado",
-  duration: 40,
-  price: 25000,
-  category: "Peluquería",
-  available: true,
-});
-// { payload: { ...servicio, id: 7 }, status: "Ok" }
-```
-
-### updateService(id, updatedData)
-
-Actualiza los campos enviados. El `id` no se puede modificar.
-
-```js
-const result = await manager.updateService(4, { price: 16000 });
-// { payload: { ...servicioActualizado }, status: "Ok" }
-// Si no existe: { payload: null, status: "NotOk" }
-```
-
-### deleteService(id)
-
-Elimina el servicio.
-
-```js
-const result = await manager.deleteService(6);
-// { payload: 6, status: "Ok" }
-// Si no existe: { payload: 6, status: "NotOk", message: "notFoundedService" }
-```
-
-## Uso de `BookingManager`
-
-```js
-import BookingManager from "./managers/BookingManager.js";
-
-const manager = new BookingManager(databasePath);
-```
-
-### createBooking(bookingData)
-
-Valida que estén todos los campos obligatorios (`clientName`, `clientEmail`, `date`, `time`, `status`), valida que todos sean texto, descarta los campos extra que no forman parte de la reserva, genera el `id` e inicializa `services` como array vacío. Si falta un campo o no es texto, lanza un error.
-
-```js
-const result = await manager.createBooking({
-  clientName: "Ana",
-  clientEmail: "ana@mail.com",
-  date: "2026-12-01",
-  time: "10:00",
-  status: "pending",
-});
-// { payload: { ...reserva, id: 1, services: [] }, status: "Ok" }
-// Si falta un campo: lanza Error("El campo clientEmail esta faltante")
-// Si un campo no es texto: lanza Error("El campo date debe ser texto")
-```
-
-### getBookingById(id)
-
-Devuelve la reserva o `null` si no existe.
-
-```js
-const booking = await manager.getBookingById(1);
-```
-
-### addServiceToBooking(idBooking, idService)
-
-Agrega el servicio a la reserva con `quantity: 1`. Si el servicio ya estaba, incrementa su `quantity`. No verifica que el servicio exista: eso lo hace el controller antes de llamarlo.
-
-```js
-const result = await manager.addServiceToBooking(1, 2);
-// { payload: { ...reserva, services: [{ service: 2, quantity: 1 }] }, status: "Ok" }
-// Si la reserva no existe: { payload: null, status: "NotOk", message: "Booking not found" }
-```
+- **Servicios**: son obligatorios `name`, `description`, `duration`, `price`, `category` y `available`. Si falta alguno, se lanza `El campo <campo> esta faltante`.
+- **Reservas**: son obligatorios `clientName`, `clientEmail`, `date`, `time` y `status`, y todos deben ser texto. Si falta uno se lanza `El campo <campo> esta faltante`; si no es texto, `El campo <campo> debe ser texto`. La reserva se crea con `services: []`.
+- Si un servicio o una reserva no existen, se responde `Servicio no encontrado` o `Reserva no encontrada` (404).
+- No se puede borrar un servicio que esté en una reserva cuyo `status` no sea `cancelled` (409).
+- Al agregar un servicio a una reserva se guarda `{ service, quantity }`; si el servicio ya estaba, se suma 1 a `quantity`.
