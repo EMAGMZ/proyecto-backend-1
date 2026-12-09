@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const PATH = path.join(import.meta.dirname, "..", "data", "services.json");
+const PATH = path.join(import.meta.dirname, "..", "..", "data", "services.json");
 
 export class ServiceDao {
     async #readAll() {

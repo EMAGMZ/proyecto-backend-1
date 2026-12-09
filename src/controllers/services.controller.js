@@ -1,6 +1,6 @@
 import path from "node:path";
 import ServiceManager from "../managers/ServiceManager.js";
-import { ServiceService } from "../services/ServiceService.js";
+import { ServiceService } from "../services/services.service.js";
 
 const databasePath = path.join(
   import.meta.dirname,

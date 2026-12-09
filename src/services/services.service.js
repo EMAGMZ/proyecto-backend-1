@@ -1,5 +1,5 @@
-import { ServiceRepository } from "../repository/ServiceRepository.js";
-import { BookingRepository } from "../repository/BookingRepository.js";
+import { ServiceRepository } from "../repositories/services.repository.js";
+import { BookingRepository } from "../repositories/bookings.repository.js";
 
 export class ServiceService {
   constructor(
