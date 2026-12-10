@@ -7,7 +7,10 @@ export const createBooking = async (req, res) => {
     const booking = await bookingService.createBooking(req.body);
     res.status(201).json({ status: "success", payload: booking });
   } catch (error) {
-    res.status(400).json({ status: "error", message: error.message });
+    if (error.message.startsWith("El campo")) {
+      return res.status(400).json({ status: "error", message: error.message });
+    }
+    res.status(500).json({ status: "error", message: "Error al crear la reserva" });
   }
 };
 
