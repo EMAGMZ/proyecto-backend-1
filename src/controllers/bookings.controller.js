@@ -4,7 +4,7 @@ const bookingService = new BookingService();
 
 export const createBooking = async (req, res) => {
   try {
-    const booking = await bookingService.createBooking(req.body);
+    const booking = await bookingService.createBooking(req.body ?? {});
     res.status(201).json({ status: "success", payload: booking });
   } catch (error) {
     if (error.message.startsWith("El campo")) {
